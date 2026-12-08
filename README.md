@@ -4,6 +4,14 @@
 本集成为HomeAssistant的中国用户提供天气实体(`weather`)，支持15天及逐小时预报、各种生活指数，兼容[彩云卡片](https://github.com/fineemb/lovelace-colorfulclouds-weather-card)，无需申请appkey。
 
 
+> **Fork 说明**
+>
+> 本仓库 fork 自 [hasscc/tianqi](https://github.com/hasscc/tianqi)，修复了两个问题：
+>
+> 1. 启动时任一数据接口（常见于 `d1.weather.com.cn/dingzhi`，即预警数据）连接超时，会让整个集成进入 `setup_retry`、所有实体不可用，且只能靠重启恢复；现在首轮刷新失败只记录警告，条目照常加载，coordinator 按自己的周期继续重试。
+> 2. HTTP 重试只覆盖 DNS 错误和 5xx，连接超时/连接错误不会重试；现在连接级错误也会做有限重试（2 次，0.5s 起退避），并且首次刷新并发执行，避免单个接口拖慢启动。
+
+
 > **Note**
 > 
 > 如果你想使用彩云卡片，请在配置集成时勾选`兼容彩云卡片`。
