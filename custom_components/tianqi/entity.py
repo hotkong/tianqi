@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 from typing import TYPE_CHECKING, Any
 
+from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import callback
 from homeassistant.helpers.restore_state import RestoreEntity
 from homeassistant.helpers.typing import StateType
@@ -57,7 +58,9 @@ class XEntity(RestoreEntity):
         """Run when the entity has been added to Home Assistant."""
         await super().async_added_to_hass()
         self.added = True
-        if (state := await self.async_get_last_state()) is not None:
+        if (state := await self.async_get_last_state()) is not None and (
+            state.state not in (STATE_UNAVAILABLE, STATE_UNKNOWN)
+        ):
             self.async_restore_last_state(state.state, state.attributes)
 
     @callback
